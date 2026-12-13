@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interior and architecture calculators</title>
+<meta name="claude:search" content="A website of 60+ calculators for interior designers and architects, listed in a left sidebar by category: area, materials, lighting, furniture sizing, kitchen and bath, budget, technical and colour. Pick a calculator, type measurements in feet or metres, and see the result update live in a large result card. Like an online construction and decor estimating toolkit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact studio toolkit — a designer's measuring kit, not a toy.
+   IDEA: a sample board / spec sheet: a dark plum material strip on the left, plaster-pale work surface.
+   PICTURE: the live result card in terracotta-clay, big figure beside the inputs.
+   COLOUR and TYPE: plum-brown sidebar, plaster ground, terracotta accent; Manrope 800 / 400.
+   LAYOUT: sticky top bar, left sidebar of categories, main area = inputs | result. Stacks under 1100px; drawer under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f3,#16110f);--ink:light-dark(#1e1916,#f2ebe5);--mute:light-dark(#6d625b,#b3a69d);--card:light-dark(#fff,#211a17);--line:light-dark(#e6ddd5,#3a2e29);--side:#2b1d24;--side2:#3a2832;--sink:#f3e8ef;--acc:#c4563c;--clay:light-dark(#f3ddd2,#3b2620);--clayink:light-dark(#3d1a10,#f8dccf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;height:60px;display:flex;align-items:center;gap:12px;padding:0 max(2vw,14px);background:var(--side);color:var(--sink);border-bottom:1px solid #4a3540}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-right:auto;white-space:nowrap}
+.brand svg{flex:none}
+.menu{display:none;width:44px;height:44px;border:1px solid #5b4350;border-radius:10px;background:transparent;cursor:pointer}
+.seg{display:flex;border:1px solid #5b4350;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:0 14px;height:40px;cursor:pointer;color:var(--sink)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600}
+.cur{height:42px;border:1px solid #5b4350;border-radius:10px;background:var(--side2);color:var(--sink);padding:0 8px;font-size:16px}
+@media(max-width:520px){.brand span{display:none}}
+</style>
+<header class="top">
+  <button class="menu" id="menu" aria-label="Show calculators"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="#f3e8ef" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="7" fill="#c4563c"/><path d="M8 22V9h8v6h6v7z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 13h3M8 17h3" stroke="#fff" stroke-width="1.6"/></svg><span>Interior &amp; Architecture Calculators</span></div>
+  <div class="seg" role="group" aria-label="Units"><button data-u="ft">Feet</button><button data-u="m">Metric</button></div>
+  <select class="cur" id="cur" aria-label="Currency"><option value="$">$</option><option value="৳">৳</option><option value="₹">₹</option><option value="€">€</option><option value="£">£</option></select>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:calc(100vh - 60px)}
+aside{position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;background:var(--side);color:var(--sink);padding:16px 12px 40px}
+.find{width:100%;height:44px;border-radius:10px;border:1px solid #5b4350;background:var(--side2);padding:0 12px;font-size:16px;color:var(--sink)}
+.find::placeholder{color:#b9a3ad}
+.grp{margin-top:18px}
+.grp h3{font-size:13px;font-weight:600;color:#cdb6c0;padding:0 10px 6px;display:flex;justify-content:space-between}
+.grp a{display:block;padding:9px 10px;border-radius:8px;color:var(--sink);text-decoration:none;font-size:15px;line-height:1.3}
+.grp a:hover{background:var(--side2)}
+.grp a[aria-current=page]{background:var(--acc);color:#fff;font-weight:600}
+.none{padding:14px 10px;color:#cdb6c0;font-size:14px}
+.scrim{display:none}
+@media(max-width:860px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .menu{display:grid;place-items:center}
+ aside{position:fixed;left:0;top:60px;bottom:0;width:min(320px,86vw);height:auto;z-index:25;transform:translateX(-102%);transition:transform .22s ease}
+ body.nav aside{transform:none}
+ body.nav .scrim{display:block;position:fixed;inset:60px 0 0;background:#0007;z-index:24}
+}
+</style>
+<div class="wrap">
+<aside id="side" aria-label="Calculators">
+  <input class="find" id="find" type="search" placeholder="Search calculators" aria-label="Search calculators">
+  <nav id="nav"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<style>
+main{padding:clamp(22px,3.4vw,48px) max(3vw,16px) 60px;max-width:1240px;width:100%}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
+main h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.01em}
+.desc{color:var(--mute);max-width:62ch;margin:10px 0 6px;font-size:17px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 22px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr)}}
+form.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.fd{display:flex;flex-direction:column;gap:6px}
+.fd.wide{grid-column:1/-1}
+.fd label{font-size:14px;font-weight:600}
+.fd input,.fd select,.fd textarea{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.fd textarea{height:auto;min-height:130px;padding:10px 12px;line-height:1.5;resize:vertical}
+.fd input[type=color]{padding:4px;cursor:pointer}
+.res{background:var(--clay);color:var(--clayink);border-radius:18px;padding:clamp(20px,3vw,32px);position:sticky;top:80px}
+.rl{margin:0;font-weight:600;font-size:15px}
+.rb{margin:4px 0 16px;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rb small{font-size:.36em;font-weight:600;letter-spacing:0}
+.res table{width:100%;border-collapse:collapse;font-size:15px}
+.res td{padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);vertical-align:top}
+.res td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.note{font-size:14px;margin:14px 0 0;opacity:.85}
+.cp{margin-top:16px;height:44px;padding:0 16px;border-radius:10px;border:1.5px solid currentColor;background:transparent;cursor:pointer;font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin:6px 0 14px}
+.sw div{border-radius:10px;height:86px;display:flex;align-items:flex-end;padding:6px 8px;font-size:13px;font-weight:600}
+.bar{display:flex;height:70px;border-radius:12px;overflow:hidden;margin:6px 0 14px}
+.bar div{display:flex;align-items:flex-end;padding:6px 8px;font-size:13px;font-weight:600}
+.ok{color:#1d7a4a}.bad{color:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ok{color:#7fd3a5}:root:not([data-theme=light]) .bad{color:#ff9b8f}}
+:root[data-theme=dark] .ok{color:#7fd3a5}:root[data-theme=dark] .bad{color:#ff9b8f}
+.more{margin-top:38px}
+.more h2{font-size:20px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px}
+.chips a:hover{border-color:var(--acc)}
+.foot{margin-top:46px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;max-width:80ch}
+</style>
+<main id="main">
+  <p class="crumb" id="crumb"></p>
+  <h1 id="title">Calculator</h1>
+  <p class="desc" id="desc"></p>
+  <p class="sample">Fields open with sample values. Type in your own measurements and prices.</p>
+  <div class="calc">
+    <form class="ins" id="ins" autocomplete="off"></form>
+    <section class="res" id="res" aria-live="polite"></section>
+  </div>
+  <section class="more"><h2 id="moreh">More in this category</h2><div class="chips" id="more"></div></section>
+  <p class="foot">Results are estimates for planning and quoting. Structural, electrical and HVAC figures are rules of thumb only; have a licensed engineer or electrician confirm them. Land units (decimal, katha, bigha) use common Bangladesh values, which vary by region.</p>
+</main>
+</div>
+
+<script>
+{
+const CATS=[['area','Area & space planning'],['mat','Materials & quantity'],['light','Lighting & electrical'],['furn','Furniture & décor sizing'],['kb','Kitchen & bathroom'],['cost','Budget & cost'],['tech','Technical & architectural'],['color','Style & colour']];
+let U='ft',CUR='$',ST={};
+try{U=localStorage.getItem('dc-u')||'ft';CUR=localStorage.getItem('dc-c')||'$';ST=JSON.parse(localStorage.getItem('dc-v')||'{}')}catch(e){}
+const M=()=>U==='m',SC=()=>M()?100:12,AU=()=>M()?'m²':'sq ft',LU=()=>M()?'m':'ft',SU=()=>M()?'cm':'in';
+const tok=s=>s.replace(/\{L\}/g,LU()).replace(/\{A\}/g,AU()).replace(/\{S\}/g,SU()).replace(/\{C\}/g,CUR);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=(x,d=2)=>isFinite(x)?(+x).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+const $C=x=>CUR+F(x,0);
+const ceil=Math.ceil,flo=Math.floor,R=Math.round,max=Math.max,min=Math.min;
+const n=(k,l,a,b)=>({k,l,t:'n',d:[a,b??a]});
+const s=(k,l,o,d)=>({k,l,t:'s',o,d:Array.isArray(d)?d:[d,d]});
+const yn=(k,l,d='yes')=>s(k,l,[['yes','Yes'],['no','No']],d);
+const ta=(k,l,a,b)=>({k,l,t:'t',d:[a,b??a]});
+const co=(k,l,a)=>({k,l,t:'c',d:[a,a]});
+const A_=x=>F(x)+' '+AU(), L_=x=>F(x)+' '+LU(), S_=(x,d=1)=>F(x,d)+' '+SU();
+const ftin=inch=>{const f=flo(inch/12),i=R(inch-f*12);return i===12?(f+1)+"′ 0″":f+"′ "+i+"″"};
+const tileA=(a,b)=>a*b/(SC()**2);
+const pass=(ok,t)=>`<span class="${ok?'ok':'bad'}">${t}</span>`;
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbHex=a=>'#'+a.map(x=>R(max(0,min(255,x))).toString(16).padStart(2,'0')).join('');
+const hsl=h=>{let[r,g,b]=hexRgb(h).map(x=>x/255);const mx=max(r,g,b),mn=min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,S*100,l*100]};
+const hslHex=(h,s,l)=>{h=((h%360)+360)%360;s=min(100,max(0,s))/100;l=min(100,max(0,l))/100;const k=x=>(x+h/30)%12,a=s*min(l,1-l),f=x=>l-a*max(-1,min(k(x)-3,9-k(x),1));return rgbHex([f(0),f(8),f(4)].map(x=>x*255))};
+const lum=h=>{const[r,g,b]=hexRgb(h);return(r*299+g*587+b*114)/1000};
+const swatch=(h,lab)=>`<div style="background:${h};color:${lum(h)>140?'#1e1916':'#fff'}">${lab||h.toUpperCase()}</div>`;
+const pairs=t=>t.split('\n').map(x=>x.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/)).filter(Boolean).map(m=>[+m[1],+m[2]]);
+
+const C=[
+/* ---------- AREA ---------- */
+{id:'area',cat:'area',name:'Square footage / area',d:'Area of a rectangle, circle or triangle, shown in both feet and metres.',
+f:[s('sh','Shape',[['r','Rectangle'],['c','Circle'],['t','Triangle']],'r'),n('a','Length, diameter or base ({L})',16,4.9),n('b','Width or height ({L}) — not used for circle',12,3.7)],
+c:v=>{const a=v.sh==='r'?v.a*v.b:v.sh==='c'?Math.PI*(v.a/2)**2:v.a*v.b/2,o=M()?a*10.7639:a/10.7639;return{big:[F(a),AU(),'Area'],rows:[['Same area in '+(M()?'sq ft':'m²'),F(o)],['Square yards',F(M()?a*1.19599:a/9)]]}}},
+{id:'room',cat:'area',name:'Room size',d:'Floor area, wall area, perimeter and volume of a room.',
+f:[n('l','Length ({L})',14,4.3),n('w','Width ({L})',12,3.7),n('h','Ceiling height ({L})',9,2.75)],
+c:v=>({big:[F(v.l*v.w),AU(),'Floor area'],rows:[['Perimeter',L_(2*(v.l+v.w))],['Wall area (gross)',A_(2*(v.l+v.w)*v.h)],['Volume',F(v.l*v.w*v.h)+(M()?' m³':' cu ft')],['Floor plus walls plus ceiling',A_(2*v.l*v.w+2*(v.l+v.w)*v.h)]]})},
+{id:'plan',cat:'area',name:'Floor plan area',d:'Add up every room in a plan. One room per line as “Name: length x width”.',
+f:[ta('t','Rooms ({L})','Living: 16 x 14\nKitchen: 12 x 10\nBedroom 1: 14 x 12\nBedroom 2: 12 x 11\nBath: 8 x 6','Living: 4.9 x 4.3\nKitchen: 3.7 x 3\nBedroom 1: 4.3 x 3.7\nBedroom 2: 3.7 x 3.4\nBath: 2.4 x 1.8')],
+c:v=>{const rs=v.t.split('\n').map(x=>{const m=x.match(/^(.*?)[:\-]?\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/);return m?[m[1].trim()||'Room',+m[2]*+m[3]]:null}).filter(Boolean),tot=rs.reduce((a,r)=>a+r[1],0);
+return{big:[F(tot),AU(),'Total of '+rs.length+' rooms'],rows:rs.map(r=>[esc(r[0]),A_(r[1])])}}},
+{id:'carpetarea',cat:'area',name:'Carpet vs built-up area',d:'Convert carpet area to built-up and super built-up area.',
+f:[n('c','Carpet area ({A})',1000,93),n('w','Wall thickness allowance (%)',10),n('l','Common area loading (%)',25)],
+c:v=>{const b=v.c*(1+v.w/100),sb=b*(1+v.l/100);return{big:[F(sb),AU(),'Super built-up area'],rows:[['Carpet area',A_(v.c)],['Built-up area',A_(b)],['Carpet as % of super built-up',F(v.c/sb*100,1)+'%']]}}},
+{id:'volume',cat:'area',name:'Room volume',d:'Volume of a room or space in cubic units and litres.',
+f:[n('l','Length ({L})',14,4.3),n('w','Width ({L})',12,3.7),n('h','Height ({L})',9,2.75)],
+c:v=>{const vo=v.l*v.w*v.h,m3=M()?vo:vo*0.0283168;return{big:[F(vo),M()?'m³':'cu ft','Volume'],rows:[[M()?'Cubic feet':'Cubic metres',F(M()?vo*35.3147:m3)],['Litres',F(m3*1000,0)]]}}},
+{id:'clear',cat:'area',name:'Furniture layout / clearance',d:'How much of the floor your furniture takes, and how much stays free to walk.',
+f:[n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',14,4.3),n('fa','Total furniture footprint ({A})',90,8.4)],
+c:v=>{const a=v.l*v.w,p=v.fa/a*100;return{big:[F(p,0)+'%','','Floor covered by furniture'],rows:[['Room area',A_(a)],['Free floor',A_(a-v.fa)],['Comfortable range','35–60%'],['Verdict',pass(p<=60,p<=60?'Comfortable':'Crowded')]],note:'Keep main walkways about '+(M()?'90 cm':'36 in')+' wide and leave '+(M()?'45 cm':'18 in')+' between sofa and coffee table.'}}},
+{id:'stair',cat:'area',name:'Staircase',d:'Number of steps, riser height, tread run and angle from the floor-to-floor height.',
+f:[n('h','Floor-to-floor height ({S})',120,300),n('r','Target riser height ({S})',7,18),n('t','Tread depth ({S})',11,28)],
+c:v=>{const N=max(1,ceil(v.h/v.r)),rr=v.h/N,run=(N-1)*v.t,ang=Math.atan(rr/v.t)*180/Math.PI,rule=2*rr+v.t,ok=M()?rule>=60&&rule<=65:rule>=24&&rule<=25.5;
+return{big:[N,'risers','Number of steps'],rows:[['Actual riser',S_(rr,2)],['Treads',N-1],['Total run',S_(run,0)],['Angle',F(ang,1)+'°'],['2 × riser + tread',S_(rule,1)+' '+pass(ok,ok?'comfortable':'adjust')]],note:'Comfortable stairs keep 2R + T near '+(M()?'60–65 cm':'24–25 in')+'. Check your local building code for limits.'}}},
+{id:'ceil',cat:'area',name:'Ceiling height proportion',d:'Classical (Palladio) ideal ceiling heights for a room’s length and width.',
+f:[n('l','Room length ({L})',20,6),n('w','Room width ({L})',15,4.5)],
+c:v=>{const ar=(v.l+v.w)/2,ge=Math.sqrt(v.l*v.w),ha=2*v.l*v.w/(v.l+v.w);return{big:[F(ge,1),LU(),'Ideal height (geometric mean)'],rows:[['Arithmetic mean',L_(ar)],['Harmonic mean',L_(ha)]],note:'Andrea Palladio’s three ratios. Any height between them tends to feel balanced.'}}},
+/* ---------- MATERIALS ---------- */
+{id:'paint',cat:'mat',name:'Paint',d:'How much paint for the walls and ceiling of a room, after doors and windows.',
+f:[n('l','Room length ({L})',14,4.3),n('w','Room width ({L})',12,3.7),n('h','Wall height ({L})',9,2.75),n('dr','Doors',1),n('wn','Windows',2),n('co','Coats',2),yn('ce','Include ceiling','no'),n('cv',['Coverage (sq ft per gallon)','Coverage (m² per litre)'],350,10)],
+c:v=>{const m=M(),wall=max(0,2*(v.l+v.w)*v.h-v.dr*(m?1.9:20)-v.wn*(m?1.4:15)),ce=v.ce==='yes'?v.l*v.w:0,ar=wall+ce,q=ar*v.co/v.cv;
+return{big:[F(q,1),m?'litres':'gallons','Paint needed'],rows:[['Wall area',A_(wall)],['Ceiling area',A_(ce)],['Paintable area',A_(ar)],['Primer, one coat',F(ar/v.cv,1)+(m?' L':' gal')],['Buy',ceil(q)+(m?' litres':' gallons')]],note:'Deducts about '+(m?'1.9 m² per door and 1.4 m² per window':'20 sq ft per door and 15 sq ft per window')+'.'}}},
+{id:'wallpaper',cat:'mat',name:'Wallpaper rolls',d:'Rolls needed, allowing for pattern repeat and trimming.',
+f:[n('p','Total wall width to cover ({L})',46,14),n('h','Wall height ({L})',9,2.75),n('rw','Roll width ({S})',20.5,53),n('rl',['Roll length (ft)','Roll length (m)'],33,10.05),n('rp','Pattern repeat ({S})',0,0)],
+c:v=>{const sc=SC(),drop=v.h+(v.rp+(M()?10:4))/sc,per=flo(v.rl/drop),str=ceil(v.p/(v.rw/sc)),rolls=per?ceil(str/per):0;
+return{big:[rolls,'rolls','Rolls to buy'],rows:[['Strips (drops) needed',str],['Strips per roll',per],['Cut length per strip',L_(drop)]],note:'Buy all rolls from one batch so the shade matches.'}}},
+{id:'flooring',cat:'mat',name:'Flooring',d:'Wood, laminate, vinyl or engineered flooring: area, boxes and cost.',
+f:[n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',12,3.7),n('ws','Waste (%)',10),n('bx',['Coverage per box (sq ft)','Coverage per box (m²)'],20,1.9),n('pr','Price per {A} ({C})',3.5,38)],
+c:v=>{const a=v.l*v.w,aw=a*(1+v.ws/100),b=ceil(aw/v.bx);return{big:[b,'boxes','Boxes needed'],rows:[['Floor area',A_(a)],['With waste',A_(aw)],['Area bought',A_(b*v.bx)],['Material cost',$C(b*v.bx*v.pr)]],note:'Use 10% waste for straight lay, 15% for diagonal or herringbone.'}}},
+{id:'tile',cat:'mat',name:'Tile',d:'Tiles and boxes for a floor or wall, including waste.',
+f:[n('l','Area length ({L})',10,3),n('w','Area width ({L})',8,2.4),n('tl','Tile length ({S})',24,60),n('tw','Tile width ({S})',24,60),n('ws','Waste (%)',10),n('pb','Tiles per box',4)],
+c:v=>{const a=v.l*v.w,t=ceil(a*(1+v.ws/100)/tileA(v.tl,v.tw));return{big:[t,'tiles','Tiles needed'],rows:[['Area',A_(a)],['Area of one tile',A_(tileA(v.tl,v.tw))],['Boxes',ceil(t/v.pb)]]}}},
+{id:'carpet',cat:'mat',name:'Carpet',d:'Carpet from a roll: strips, length to order and waste, trying both directions.',
+f:[n('l','Room length ({L})',15,4.6),n('w','Room width ({L})',13,4),n('rw','Roll width ({L})',12,4)],
+c:v=>{const tr=M()?0.1:0.25,o=(a,b)=>{const s=ceil(b/v.rw),ln=s*(a+tr);return{s,ln,ar:ln*v.rw}},x=o(v.l,v.w),y=o(v.w,v.l),b=x.ar<=y.ar?x:y,ra=v.l*v.w;
+return{big:[F(b.ln,1),LU(),'Length to order'],rows:[['Strips',b.s],['Carpet bought',A_(b.ar)],['Room area',A_(ra)],['Waste',F((b.ar-ra)/b.ar*100,0)+'%'],['Square yards bought',F(M()?b.ar*1.19599:b.ar/9,1)]]}}},
+{id:'molding',cat:'mat',name:'Wall molding / wainscoting',d:'Box panel layout for picture-frame molding: number of boxes, size and total trim.',
+f:[n('W','Wall width ({S})',144,360),n('H','Panel zone height ({S})',36,90),n('t','Target box width ({S})',24,60),n('g','Gap between boxes and edges ({S})',4,10),yn('r','Add chair rail on top'),n('pl',['Trim piece length (ft)','Trim piece length (m)'],8,2.4)],
+c:v=>{const k=max(1,R((v.W-v.g)/(v.t+v.g))),pw=(v.W-v.g*(k+1))/k,ph=v.H-2*v.g,tot=(k*2*(pw+ph)+(v.r==='yes'?v.W:0))*1.1,big=tot/SC();
+return{big:[k,'boxes','Boxes on this wall'],rows:[['Box size',S_(pw)+' × '+S_(ph)],['Gap',S_(v.g)],['Total trim incl. 10% waste',L_(big)],['Pieces to buy',ceil(big/v.pl)]],note:'Mark the boxes from the centre of the wall outward so the gaps match at both ends.'}}},
+{id:'baseboard',cat:'mat',name:'Baseboard & crown molding',d:'Linear trim and pieces for baseboard and crown molding.',
+f:[n('l','Room length ({L})',14,4.3),n('w','Room width ({L})',12,3.7),n('d','Doors',1),n('dw','Door width ({S})',36,90),n('ws','Waste (%)',10),n('pl',['Piece length (ft)','Piece length (m)'],8,2.4)],
+c:v=>{const p=2*(v.l+v.w),bb=max(0,p-v.d*v.dw/SC())*(1+v.ws/100),cr=p*(1+v.ws/100);
+return{big:[ceil(bb/v.pl),'pieces','Baseboard pieces'],rows:[['Baseboard length',L_(bb)],['Crown length',L_(cr)],['Crown pieces',ceil(cr/v.pl)]]}}},
+{id:'brick',cat:'mat',name:'Brick / block',d:'Bricks for a wall, less openings and plus waste.',
+f:[n('l','Wall length ({L})',20,6),n('h','Wall height ({L})',9,2.75),s('th','Wall thickness',[['1','Half brick (one layer)'],['2','Full brick (two layers)']],'1'),n('bp',['Bricks per sq ft, one layer','Bricks per m², one layer'],6.75,50),n('op','Openings area ({A})',20,1.9),n('ws','Waste (%)',5),n('pr','Price per brick ({C})',0.6,12)],
+c:v=>{const a=max(0,v.l*v.h-v.op),b=ceil(a*v.bp*v.th*(1+v.ws/100));return{big:[F(b,0),'bricks','Bricks needed'],rows:[['Net wall area',A_(a)],['Cost',$C(b*v.pr)]],note:'Use '+(M()?'about 50/m² for a 250×80 mm face with joints':'about 6.75/sq ft for modular brick with 3/8″ joints')+'; change it to match your brick.'}}},
+{id:'concrete',cat:'mat',name:'Concrete',d:'Concrete volume for a slab, footing or floor, with bags of premix.',
+f:[n('l','Length ({L})',12,3.6),n('w','Width ({L})',10,3),n('t','Thickness ({S})',4,10),n('ws','Waste (%)',5)],
+c:v=>{const vo=v.l*v.w*(v.t/SC())*(1+v.ws/100);return M()?{big:[F(vo),'m³','Concrete'],rows:[['Cubic feet',F(vo*35.3147)],['40 kg premix bags (≈0.018 m³)',ceil(vo/0.018)],['25 kg premix bags (≈0.011 m³)',ceil(vo/0.011)]]}:{big:[F(vo/27),'cu yd','Concrete'],rows:[['Cubic feet',F(vo)],['80 lb bags (0.6 cu ft)',ceil(vo/0.6)],['60 lb bags (0.45 cu ft)',ceil(vo/0.45)]]}}},
+{id:'plaster',cat:'mat',name:'Plaster / putty',d:'Cement and sand for cement plaster at a chosen mix ratio.',
+f:[n('a','Wall area ({A})',400,37),n('th','Thickness (mm)',12),s('r','Mix (cement : sand)',[['3','1:3'],['4','1:4'],['5','1:5'],['6','1:6']],'4'),n('ws','Waste (%)',10)],
+c:v=>{const am=M()?v.a:v.a*0.092903,wet=am*v.th/1000,dry=wet*1.27*(1+v.ws/100),r=+v.r,cv=dry/(1+r),sd=cv*r;
+return{big:[F(cv/0.0347,1),'bags','Cement (50 kg bags)'],rows:[['Wet mortar volume',F(wet,3)+' m³'],['Dry volume (+27%)',F(dry,3)+' m³'],['Sand',F(sd,2)+' m³ ('+F(sd*35.315,1)+' cft)']]}}},
+{id:'grout',cat:'mat',name:'Grout',d:'Grout weight from tile size, joint width and depth.',
+f:[n('a','Tiled area ({A})',100,9.3),n('tl','Tile length ({S})',12,30),n('tw','Tile width ({S})',12,30),n('jw','Joint width (mm)',3),n('dp','Joint depth (mm)',8)],
+c:v=>{const k=M()?10:25.4,L=v.tl*k,W=v.tw*k,am=M()?v.a:v.a*0.092903,kg=(L+W)/(L*W)*v.jw*v.dp*1.6*am*1.1;
+return{big:[F(kg,1),'kg','Grout needed'],rows:[['Per m²',F(kg/am/1.1,2)+' kg'],['Pounds',F(kg*2.2046,1)+' lb']],note:'Includes 10% extra. Density taken as 1.6 kg/L.'}}},
+{id:'counter',cat:'mat',name:'Countertop area',d:'Countertop area from each run, and slabs needed. One run per line as “length x depth”.',
+f:[ta('t','Runs ({S})','96 x 25\n48 x 25\n72 x 36','245 x 63\n120 x 63\n180 x 90'),n('sl','Slab length ({S})',120,300),n('sw','Slab width ({S})',55,140),n('pr','Price per {A} ({C})',60,650)],
+c:v=>{const ps=pairs(v.t),a=ps.reduce((s,[x,y])=>s+tileA(x,y),0),sa=tileA(v.sl,v.sw);
+return{big:[F(a,1),AU(),'Countertop area'],rows:[...ps.map(([x,y],i)=>['Run '+(i+1)+' ('+x+'×'+y+')',A_(tileA(x,y))]),['Slabs (+15% for cuts)',ceil(a*1.15/sa)],['Cost',$C(a*v.pr)]]}}},
+{id:'panel',cat:'mat',name:'Wall panel / cladding',d:'Panels for a feature wall or cladding, less openings.',
+f:[n('W','Wall width ({L})',12,3.6),n('H','Wall height ({L})',9,2.75),n('pw','Panel width ({S})',24,60),n('ph','Panel height ({S})',96,240),n('op','Openings ({A})',0),n('ws','Waste (%)',10)],
+c:v=>{const a=max(0,v.W*v.H-v.op),pa=tileA(v.pw,v.ph);return{big:[ceil(a*(1+v.ws/100)/pa),'panels','Panels needed'],rows:[['Net wall area',A_(a)],['Area per panel',A_(pa)],['Panels across',F(v.W*SC()/v.pw,1)]]}}},
+/* ---------- LIGHTING ---------- */
+{id:'lumens',cat:'light',name:'Lighting / lumens',d:'Total light a room needs and how many bulbs give it.',
+f:[n('l','Room length ({L})',14,4.3),n('w','Room width ({L})',12,3.7),s('r','Room type',[['15','Living room'],['15.0','Bedroom'],['35','Dining room'],['40','Kitchen'],['75','Bathroom'],['70','Home office'],['8','Hallway']],'15'),n('b','Lumens per bulb',800)],
+c:v=>{const a=v.l*v.w,sf=M()?a*10.7639:a,lm=sf*+v.r;return{big:[F(lm,0),'lm','Lumens needed'],rows:[['Target',M()?F(+v.r*10.764,0)+' lux':v.r+' foot-candles'],['Bulbs at '+v.b+' lm',ceil(lm/v.b)],['LED watts (≈90 lm/W)',F(lm/90,0)+' W']]}}},
+{id:'chandelier',cat:'light',name:'Chandelier size',d:'Chandelier diameter and height for a room, and for over a dining table.',
+f:[n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',14,4.3),n('h','Ceiling height ({L})',9,2.75),n('tw','Table width ({S}), 0 if none',42,107)],
+c:v=>{const m=M(),d=m?(v.l+v.w)*8.33:v.l+v.w,hl=m?v.h*20.8:v.h*2.5,hh=m?v.h*29.2:v.h*3.5,r=[['Height',S_(hl,0)+' – '+S_(hh,0)]];
+if(v.tw>0)r.push(['Over the table (½–⅔ of width)',S_(v.tw/2,0)+' – '+S_(v.tw*2/3,0)],['Hang above table top',m?'76–91 cm':'30–36 in']);
+return{big:[F(d,0),SU(),'Chandelier diameter'],rows:r,note:'Rule: room length + width in feet = diameter in inches.'}}},
+{id:'pendant',cat:'light',name:'Pendant light height',d:'Drop length for pendants over an island, table or walkway, and how many fit.',
+f:[n('ch','Ceiling height ({L})',9,2.75),s('o','Hanging over',[['i','Kitchen island / counter'],['t','Dining table'],['w','Walkway / open floor']],'i'),n('il','Island or table length ({S})',84,213),n('pd','Pendant diameter ({S})',12,30)],
+c:v=>{const m=M(),c=v.ch*SC(),surf=v.o==='i'?(m?91:36):v.o==='t'?(m?76:30):0,lo=v.o==='w'?(m?213:84):surf+(m?76:30),hi=v.o==='w'?lo:surf+(m?91:36),gap=m?76:30,edge=m?15:6,k=max(1,flo((v.il-2*edge+gap)/(v.pd+gap)));
+return{big:[F(c-hi,0)+'–'+F(c-lo,0),SU(),'Drop from ceiling (cord + fixture)'],rows:[['Bottom of pendant from floor',S_(lo,0)+(hi!==lo?' – '+S_(hi,0):'')],v.o!=='w'?['Pendants that fit',k]:['Minimum head clearance',m?'213 cm':'7 ft']]}}},
+{id:'recessed',cat:'light',name:'Recessed light spacing',d:'Grid of pot lights for even light: spacing, wall offset and count.',
+f:[n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',12,3.7),n('h','Ceiling height ({L})',8,2.4)],
+c:v=>{const sp=v.h/2,c=max(1,ceil(v.l/sp)),r=max(1,ceil(v.w/sp));return{big:[c*r,'lights','Recessed lights'],rows:[['Layout',c+' × '+r],['Spacing along length',L_(v.l/c)],['Spacing along width',L_(v.w/r)],['First light from wall',L_(v.l/c/2)+' / '+L_(v.w/r/2)]],note:'Rule: space lights about half the ceiling height apart.'}}},
+{id:'elec',cat:'light',name:'Electrical load',d:'Rough household load and main service size (NEC optional method).',
+f:[n('a','Floor area ({A})',1500,140),s('vo','Supply voltage',[['120','120 V'],['230','230 V'],['240','240 V']],'230'),n('sa','Kitchen appliance circuits (1500 VA each)',2),yn('ld','Laundry circuit'),n('ex','Fixed appliances total (W) — AC, oven, water heater',9000)],
+c:v=>{const g=(M()?v.a*10.7639:v.a)*3+v.sa*1500+(v.ld==='yes'?1500:0)+v.ex,d=g<=10000?g:10000+(g-10000)*0.4,amp=d/+v.vo,svc=[40,60,100,125,150,200,300,400].find(x=>x>=amp*1.25)||'400+';
+return{big:[F(amp,0),'A','Estimated demand'],rows:[['Connected load',F(g,0)+' VA'],['Demand load',F(d,0)+' VA'],['Suggested main',svc+' A']],note:'Estimate only. A licensed electrician must size the service and circuits.'}}},
+/* ---------- FURNITURE ---------- */
+{id:'rug',cat:'furn',name:'Rug size',d:'Best rug size for a living room, bedroom or under a dining table.',
+f:[s('t','Room use',[['l','Living room'],['b','Bedroom'],['d','Under dining table']],'l'),n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',13,4),n('tl','Table length ({L}) — dining',6,1.8),n('tw','Table width ({L}) — dining',3.5,1.07)],
+c:v=>{const m=M(),std=m?[[1.6,2.3],[2,3],[2.5,3.5],[3,4]]:[[5,8],[6,9],[8,10],[9,12],[10,14],[12,15]];let a,b,best;
+if(v.t==='d'){const e=m?1.2:4;a=v.tl+e;b=v.tw+e;best=std.find(([x,y])=>y>=a&&x>=b)}else{const e=(v.t==='l'?(m?0.45:1.5):(m?0.6:2))*2;a=max(v.l,v.w)-e;b=min(v.l,v.w)-e;best=[...std].reverse().find(([x,y])=>y<=a&&x<=b)}
+return{big:[best?best[0]+' × '+best[1]:'Custom',LU(),'Standard rug size'],rows:[['Ideal size',L_(b)+' × '+L_(a)]],note:v.t==='d'?'Leave at least '+(m?'60 cm':'24 in')+' beyond the table on every side so chairs stay on the rug.':'Leaves a band of bare floor around the rug edge.'}}},
+{id:'curtain',cat:'furn',name:'Curtain / drapery',d:'Rod length, panels and fabric for curtains.',
+f:[n('ww','Window width ({S})',48,120),n('dr','Rod to floor drop ({S})',96,245),n('ex','Rod extension each side ({S})',8,20),s('fu','Fullness',[['1.5','1.5× (flat)'],['2','2× (standard)'],['2.5','2.5× (full)'],['3','3× (sheer)']],'2'),n('fw','Fabric width ({S})',54,137),n('hm','Hem and heading allowance ({S})',16,40)],
+c:v=>{const rod=v.ww+2*v.ex,tw=rod*+v.fu,wd=ceil(tw/v.fw),cut=v.dr+v.hm,fab=wd*cut;
+return{big:[wd,'widths','Fabric widths (panels)'],rows:[['Rod length',S_(rod,0)],['Panels per side',ceil(wd/2)],['Cut length each',S_(cut,0)],['Total fabric',M()?F(fab/100,1)+' m':F(fab/36,1)+' yd']]}}},
+{id:'blinds',cat:'furn',name:'Blinds size',d:'Blind size to order for inside or outside mount.',
+f:[n('w','Window width ({S})',36,90),n('h','Window height ({S})',48,120),s('mt','Mount',[['i','Inside the frame'],['o','Outside the frame']],'i')],
+c:v=>{const m=M(),W=v.mt==='i'?v.w-(m?0.6:0.25):v.w+(m?8:3),H=v.mt==='i'?v.h:v.h+(m?8:3);return{big:[F(W,2)+' × '+F(H,2),SU(),'Order size (W × H)'],rows:[['Mount',v.mt==='i'?'Inside':'Outside']],note:v.mt==='i'?'Measure the width at top, middle and bottom and use the smallest.':'Adds overlap on each side and above the frame to block light.'}}},
+{id:'art',cat:'furn',name:'Wall art size & placement',d:'Art width for a wall or above furniture, and where to hang it.',
+f:[n('ww','Wall width ({S})',120,300),n('fw','Furniture width below ({S}), 0 if none',84,213)],
+c:v=>{const m=M(),b=v.fw>0?v.fw:v.ww,lo=b*(v.fw>0?2/3:0.57),hi=b*(v.fw>0?0.75:0.75);return{big:[F(lo,0)+'–'+F(hi,0),SU(),'Art width'],rows:[['Centre height from floor',m?'145–152 cm':'57–60 in'],v.fw>0?['Gap above furniture',m?'20–25 cm':'8–10 in']:['Based on','Wall width']]}}},
+{id:'tv',cat:'furn',name:'TV size & viewing distance',d:'Seating distance for a TV, and the best TV size for your sofa distance.',
+f:[n('d','TV size, diagonal (in)',55),n('s','Seat to screen distance ({L})',9,2.7),s('r','Resolution',[['4','4K'],['1','1080p']],'4')],
+c:v=>{const a=v.r==='4'?1:1.5,b=v.r==='4'?1.5:2.5,sIn=M()?v.s*39.37:v.s*12,cv=x=>M()?F(x*0.0254,1)+' m':F(x/12,1)+' ft';
+return{big:[R(sIn/b)+'–'+R(sIn/a),'in','Best TV size for your seat'],rows:[['Distance for a '+v.d+'″ TV',cv(v.d*a)+' – '+cv(v.d*b)],['Screen centre height',M()?'about 107 cm':'about 42 in']]}}},
+{id:'dining',cat:'furn',name:'Dining table size',d:'Largest table that fits a room with chair clearance, and how many it seats.',
+f:[n('l','Room length ({L})',13,4),n('w','Room width ({L})',11,3.4),s('sh','Table shape',[['r','Rectangle'],['o','Round']],'r')],
+c:v=>{const m=M(),cl=m?0.91:3,per=m?0.61:2,mx=m?1.07:3.5,L=v.l-2*cl,W=v.w-2*cl;if(L<=0||W<=0)return{big:['Too small','','Table'],rows:[['Need clearance',m?'91 cm each side':'36 in each side']]};
+if(v.sh==='o'){const d=min(L,W,m?1.8:6);return{big:[F(d*SC(),0),SU(),'Max round table diameter'],rows:[['Seats',max(2,flo(Math.PI*d/per))]]}}
+const tw=min(W,mx);return{big:[F(L*SC(),0)+' × '+F(tw*SC(),0),SU(),'Max table size'],rows:[['Seats',2*flo(L/per)+(tw>=(m?0.9:3)?2:0)],['Clearance kept',m?'91 cm each side':'36 in each side']]}}},
+{id:'bed',cat:'furn',name:'Bed size / bedroom fit',d:'Check how a bed fits and what walking space is left.',
+f:[n('w','Wall behind the bed ({L})',12,3.6),n('l','Room depth ({L})',11,3.4),s('b','Bed',[[['38x75','Twin'],['54x75','Full'],['60x80','Queen'],['76x80','King'],['72x84','California king']],[['90x200','Single'],['140x200','Double'],['160x200','Queen'],['180x200','King'],['200x200','Super king']]],['60x80','160x200'])],
+c:v=>{const m=M(),[bw,bl]=(v.b||(m?'160x200':'60x80')).split('x').map(Number),sd=(v.w*SC()-bw)/2,ft=v.l*SC()-bl,min1=m?60:24,min2=m?75:30;
+return{big:[F(sd,0),SU(),'Space each side of bed'],rows:[['Space at foot',S_(ft,0)],['Sides',pass(sd>=min1,sd>=min1?'OK':'Tight — need '+min1+' '+SU())],['Foot',pass(ft>=min2,ft>=min2?'OK':'Tight — need '+min2+' '+SU())]]}}},
+{id:'sofa',cat:'furn',name:'Sofa size',d:'Sofa length for a wall and the coffee table to match.',
+f:[n('w','Wall length ({S})',168,425)],
+c:v=>{const m=M(),s=v.w*2/3,mx=v.w-2*(m?45:18);return{big:[F(min(s,mx),0),SU(),'Ideal sofa length'],rows:[['Maximum',S_(mx,0)],['Coffee table length (⅔ of sofa)',S_(min(s,mx)*2/3,0)],['Sofa to coffee table',m?'40–45 cm':'16–18 in']]}}},
+{id:'shelf',cat:'furn',name:'Bookshelf / shelving',d:'Shelves, uprights and book capacity for a shelving wall.',
+f:[n('w','Shelving width ({S})',96,240),n('h','Shelving height ({S})',84,210),n('sp','Shelf spacing ({S})',12,30),s('mt','Shelf material (max span)',[[['24','Particleboard — 24 in'],['28','MDF — 28 in'],['32','Plywood — 32 in'],['36','Solid wood — 36 in']],[['60','Particleboard — 60 cm'],['70','MDF — 70 cm'],['80','Plywood — 80 cm'],['90','Solid wood — 90 cm']]],['32','80'])],
+c:v=>{const span=+(v.mt||(M()?80:32)),bays=ceil(v.w/span),sh=flo(v.h/v.sp),len=sh*v.w/SC();return{big:[bays,'bays','Bays'],rows:[['Uprights',bays+1],['Bay width',S_(v.w/bays,1)],['Shelves per bay',sh],['Total shelf length',L_(len)],['Books (approx.)',F(len*(M()?30:9),0)]]}}},
+{id:'mirror',cat:'furn',name:'Mirror size',d:'Mirror width for a bathroom vanity or hall console.',
+f:[n('w','Vanity or console width ({S})',36,90),s('t','Placed over',[['v','Bathroom vanity'],['c','Console / dresser']],'v')],
+c:v=>{const m=M(),lo=v.t==='v'?v.w-(m?10:4):v.w*2/3,hi=v.t==='v'?v.w-(m?5:2):v.w*0.75;return{big:[F(lo,0)+'–'+F(hi,0),SU(),'Mirror width'],rows:[['Centre height',m?'145–165 cm':'57–65 in'],['Gap above furniture',v.t==='v'?(m?'13–25 cm above sink':'5–10 in above sink'):(m?'15–25 cm':'6–10 in')]]}}},
+/* ---------- KITCHEN & BATH ---------- */
+{id:'cabinet',cat:'kb',name:'Kitchen cabinets',d:'Base and wall cabinet runs, number of modules and cost.',
+f:[n('r','Total wall run ({L})',20,6),n('ap','Appliances on the run ({S}) — fridge, range, DW',90,230),n('wn','Window width ({S})',36,90),n('hd','Hood width ({S})',30,76),n('md','Cabinet module width ({S})',24,60),n('pr','Price per {L} of cabinet ({C})',250,900)],
+c:v=>{const t=v.r*SC(),b=max(0,t-v.ap),u=max(0,t-v.wn-v.hd-(M()?91:36)),lf=(b+u)/SC();return{big:[ceil(b/v.md)+ceil(u/v.md),'modules','Cabinets'],rows:[['Base run',S_(b,0)+' ('+ceil(b/v.md)+' modules)'],['Wall run',S_(u,0)+' ('+ceil(u/v.md)+' modules)'],['Cost',$C(lf*v.pr)]],note:'Wall run also skips the space above the fridge.'}}},
+{id:'triangle',cat:'kb',name:'Kitchen work triangle',d:'Check the sink, stove and fridge layout against the work-triangle rule.',
+f:[n('a','Sink to stove ({L})',6,1.8),n('b','Stove to fridge ({L})',7,2.1),n('c','Fridge to sink ({L})',5,1.5)],
+c:v=>{const m=M(),lo=m?1.2:4,hi=m?2.7:9,tl=m?4:13,th=m?7.9:26,s=v.a+v.b+v.c,lg=x=>pass(x>=lo&&x<=hi,x>=lo&&x<=hi?'OK':'out of range');
+return{big:[F(s,1),LU(),'Triangle total'],rows:[['Total ('+tl+'–'+th+' '+LU()+')',pass(s>=tl&&s<=th,s>=tl&&s<=th?'Good':'Adjust')],['Sink–stove',lg(v.a)],['Stove–fridge',lg(v.b)],['Fridge–sink',lg(v.c)]],note:'Each leg '+lo+'–'+hi+' '+LU()+'.'}}},
+{id:'backsplash',cat:'kb',name:'Backsplash',d:'Backsplash area and tiles, less the window or cutouts.',
+f:[n('l','Counter length ({L})',16,4.8),n('h','Backsplash height ({S})',18,45),n('cu','Cutouts — window, outlets ({A})',4,0.4),n('tl','Tile length ({S})',6,15),n('tw','Tile width ({S})',3,7.5),n('ws','Waste (%)',10)],
+c:v=>{const a=max(0,v.l*v.h/SC()-v.cu);return{big:[ceil(a*(1+v.ws/100)/tileA(v.tl,v.tw)),'tiles','Tiles needed'],rows:[['Net area',A_(a)]]}}},
+{id:'bathtile',cat:'kb',name:'Bathroom tile',d:'Floor and wall tiles for a bathroom.',
+f:[n('l','Bathroom length ({L})',8,2.4),n('w','Bathroom width ({L})',5,1.5),n('th','Tiled wall height ({L})',8,2.4),n('dw','Door width ({S})',30,76),n('ft','Floor tile size, square ({S})',12,30),n('wl','Wall tile length ({S})',24,60),n('wt','Wall tile width ({S})',12,30),n('ws','Waste (%)',10)],
+c:v=>{const fa=v.l*v.w,wa=max(0,2*(v.l+v.w)*v.th-(v.dw/SC())*min(v.th,M()?2.1:7)),k=1+v.ws/100,f=ceil(fa*k/tileA(v.ft,v.ft)),w=ceil(wa*k/tileA(v.wl,v.wt));
+return{big:[f+w,'tiles','Total tiles'],rows:[['Floor area',A_(fa)],['Floor tiles',f],['Wall area',A_(wa)],['Wall tiles',w]]}}},
+{id:'vanity',cat:'kb',name:'Vanity size',d:'Largest standard vanity for a wall, single or double sink.',
+f:[n('w','Wall width available ({S})',60,150),yn('t','Toilet on the same wall')],
+c:v=>{const m=M(),mx=v.w-(v.t==='yes'?(m?81:32):(m?5:2)),std=m?[45,60,75,90,105,120,150,180]:[18,24,30,36,42,48,60,72],b=[...std].reverse().find(x=>x<=mx);
+return{big:[b||'—',SU(),'Standard vanity'],rows:[['Max space',S_(max(0,mx),0)],['Sinks',b>=(m?150:60)?'Double sink fits':'Single sink']],note:'Keeps '+(m?'38 cm':'15 in')+' from toilet centre to the vanity.'}}},
+/* ---------- COST ---------- */
+{id:'estimate',cat:'cost',name:'Interior design cost estimator',d:'Project cost from area, finish level, design fee and contingency.',
+f:[n('a','Area ({A})',1200,110),n('r','Standard finish rate per {A} ({C})',45,480),s('lv','Finish level',[['0.7','Basic'],['1','Standard'],['1.5','Premium'],['2.2','Luxury']],'1'),n('fe','Design fee (%)',10),n('ct','Contingency (%)',10)],
+c:v=>{const w=v.a*v.r*+v.lv,f=w*v.fe/100,c=(w+f)*v.ct/100,t=w+f+c;return{big:[$C(t),'','Estimated total'],rows:[['Works and materials',$C(w)],['Design fee',$C(f)],['Contingency',$C(c)],['Per '+AU(),$C(t/v.a)]]}}},
+{id:'renov',cat:'cost',name:'Renovation cost',d:'Add up a room-by-room renovation: floor, paint, ceiling, services and furniture.',
+f:[n('a','Floor area ({A})',600,56),n('wa','Wall area to paint ({A})',1500,140),n('fl','Flooring rate per {A} ({C})',6,65),n('pa','Painting rate per {A} ({C})',2,22),n('ce','False ceiling rate per {A} ({C})',8,85),n('el','Electrical, lump sum ({C})',3000),n('pl','Plumbing, lump sum ({C})',2500),n('fu','Furniture and fixtures ({C})',12000),n('ct','Contingency (%)',10)],
+c:v=>{const it=[['Flooring',v.a*v.fl],['Painting',v.wa*v.pa],['False ceiling',v.a*v.ce],['Electrical',v.el],['Plumbing',v.pl],['Furniture and fixtures',v.fu]],s=it.reduce((a,x)=>a+x[1],0),c=s*v.ct/100;
+return{big:[$C(s+c),'','Renovation total'],rows:[...it.map(x=>[x[0],$C(x[1])]),['Contingency',$C(c)]]}}},
+{id:'budget',cat:'cost',name:'Remodeling budget split',d:'Split a total budget into design, materials, labour, furnishings and contingency.',
+f:[n('b','Total budget ({C})',20000),n('d','Design (%)',10),n('m','Materials (%)',40),n('l','Labour (%)',30),n('f','Furnishings (%)',10),n('c','Contingency (%)',10)],
+c:v=>{const p=v.d+v.m+v.l+v.f+v.c;return{big:[$C(v.b),'','Budget'],rows:[['Design',$C(v.b*v.d/100)],['Materials',$C(v.b*v.m/100)],['Labour',$C(v.b*v.l/100)],['Furnishings',$C(v.b*v.f/100)],['Contingency',$C(v.b*v.c/100)],['Percent total',pass(p===100,p+'%')]]}}},
+{id:'persq',cat:'cost',name:'Cost per square foot',d:'Cost per unit area from a total, and the other unit too.',
+f:[n('t','Total cost ({C})',90000),n('a','Area ({A})',1500,140)],
+c:v=>{const r=v.t/v.a;return{big:[$C(r),'per '+AU(),'Rate'],rows:[['Per '+(M()?'sq ft':'m²'),$C(M()?r/10.7639:r*10.7639)]]}}},
+{id:'fee',cat:'cost',name:'Designer fee',d:'Compare four ways to charge: flat percentage, hourly, per area and flat fee.',
+f:[n('p','Project cost ({C})',50000),n('a','Area ({A})',1200,110),n('pc','Percentage fee (%)',12),n('h','Estimated hours',120),n('hr','Hourly rate ({C})',60),n('pa','Rate per {A} ({C})',5,55),n('ff','Flat fee quote ({C})',6500)],
+c:v=>{const o=[['Percentage of project',v.p*v.pc/100],['Hourly',v.h*v.hr],['Per '+AU(),v.a*v.pa],['Flat fee',v.ff]],hi=o.reduce((a,x)=>x[1]>a[1]?x:a);
+return{big:[$C(hi[1]),'',hi[0]+' pays most'],rows:o.map(x=>[x[0],$C(x[1])]),note:'Effective hourly for the percentage method: '+$C(v.p*v.pc/100/v.h)+'/hr.'}}},
+{id:'build',cat:'cost',name:'Construction cost',d:'Building cost from floor area, floors, rate and extras.',
+f:[n('a','Area per floor ({A})',1200,110),n('fl','Floors',2),n('r','Construction rate per {A} ({C})',120,1300),n('x','Services and extras (%)',15)],
+c:v=>{const ta=v.a*v.fl,b=ta*v.r,x=b*v.x/100;return{big:[$C(b+x),'','Construction cost'],rows:[['Total built area',A_(ta)],['Base cost',$C(b)],['Services and extras',$C(x)],['Per floor',$C((b+x)/v.fl)]]}}},
+{id:'materials',cat:'cost',name:'Material cost estimator',d:'Price a list of materials. One per line as “item, quantity, unit price”.',
+f:[ta('t','Items','Floor tiles (box), 30, 42\nPaint (gallon), 6, 32\nBaseboard (piece), 14, 9\nLight fixtures, 8, 45\nCabinet handles, 24, 6'),n('tx','Tax (%)',5)],
+c:v=>{const it=v.t.split('\n').map(l=>l.split(',')).filter(p=>p.length>=3).map(p=>[p[0].trim(),+p[1]||0,+p[2]||0]),s=it.reduce((a,x)=>a+x[1]*x[2],0);
+return{big:[$C(s*(1+v.tx/100)),'','Total with tax'],rows:[...it.map(x=>[esc(x[0])+' × '+x[1],$C(x[1]*x[2])]),['Subtotal',$C(s)],['Tax',$C(s*v.tx/100)]]}}},
+/* ---------- TECHNICAL ---------- */
+{id:'roof',cat:'tech',name:'Roof pitch / slope',d:'Pitch, angle and roof area from rise and run.',
+f:[n('ri','Rise',6),n('ru','Run (same units)',12),n('l','Building length ({L})',40,12),n('w','Building width ({L})',30,9),n('o','Overhang each side ({L})',1,0.3)],
+c:v=>{const k=v.ri/v.ru,f=Math.sqrt(1+k*k),L=v.l+2*v.o,W=v.w+2*v.o;return{big:[F(k*12,1)+'/12','','Pitch'],rows:[['Angle',F(Math.atan(k)*180/Math.PI,1)+'°'],['Slope',F(k*100,0)+'%'],['Rafter length',L_(W/2*f)],['Roof area (gable)',A_(L*W*f)]]}}},
+{id:'beam',cat:'tech',name:'Beam depth (rule of thumb)',d:'Preliminary beam depth from span, for early design only.',
+f:[n('s','Clear span ({L})',16,5),s('m','Material',[['16','Reinforced concrete (L/16)'],['20','Steel (L/20)'],['18','Glulam (L/18)'],['14','Sawn timber (L/14)']],'16')],
+c:v=>({big:[F(v.s*SC()/+v.m,1),SU(),'Approx. beam depth'],rows:[['Span',L_(v.s)]],note:'Simply supported, rule of thumb only. A structural engineer must design the beam.'})},
+{id:'hvac',cat:'tech',name:'AC / HVAC BTU',d:'Air-conditioner size for a room in BTU, tons and kW.',
+f:[n('l','Room length ({L})',16,4.9),n('w','Room width ({L})',14,4.3),n('h','Ceiling height ({L})',8,2.4),s('su','Sun',[['1','Normal'],['1.1','Very sunny'],['0.9','Shaded']],'1'),n('oc','People',2),yn('k','Is a kitchen','no')],
+c:v=>{const sf=M()?v.l*v.w*10.7639:v.l*v.w,hf=max(1,(M()?v.h*3.281:v.h)/8),b=sf*20*hf*+v.su+max(0,v.oc-2)*600+(v.k==='yes'?4000:0);
+return{big:[F(b,0),'BTU/h','Cooling needed'],rows:[['Tons',F(b/12000,2)],['kW',F(b*0.000293,2)],['Common size','≈ '+(ceil(b/12000*2)/2)+' ton']]}}},
+{id:'wwr',cat:'tech',name:'Window-to-wall ratio',d:'Share of a façade that is glazing.',
+f:[n('w','Gross wall area ({A})',1200,110),n('g','Window area ({A})',360,33)],
+c:v=>{const r=v.g/v.w*100;return{big:[F(r,1)+'%','','Window-to-wall ratio'],rows:[['Typical range','20–40%'],['Verdict',pass(r<=40,r<=40?'Within common code limit':'Above 40% — check energy code')]]}}},
+{id:'daylight',cat:'tech',name:'Natural light / daylight',d:'Glazing-to-floor ratio and how deep daylight reaches.',
+f:[n('f','Floor area ({A})',200,18.5),n('g','Window glass area ({A})',30,2.8),n('hd','Window head height ({L})',7,2.1)],
+c:v=>{const r=v.g/v.f*100;return{big:[F(r,1)+'%','','Glazing to floor'],rows:[['Aim for','10–20%'],['Verdict',pass(r>=10,r>=10?'Good daylight':'Likely dim')],['Daylight reaches',L_(v.hd*1.5)+' – '+L_(v.hd*2.5)+' into the room']]}}},
+{id:'scale',cat:'tech',name:'Drawing scale converter',d:'Turn a measurement on a drawing into real size.',
+f:[n('d',['Measured on drawing (in)','Measured on drawing (mm)'],1.5,45),s('s','Scale',[['12','1″ = 1′-0″ (1:12)'],['24','½″ = 1′-0″ (1:24)'],['48','¼″ = 1′-0″ (1:48)'],['96','⅛″ = 1′-0″ (1:96)'],['20','1:20'],['50','1:50'],['100','1:100'],['200','1:200'],['500','1:500']],'48')],
+c:v=>{const r=v.d*+v.s,mm=M()?r:r*25.4;return{big:[M()?F(mm/1000,2):ftin(r),M()?'m':'','Real size'],rows:[['Millimetres',F(mm,0)],['Metres',F(mm/1000,3)],['Feet-inches',ftin(mm/25.4)]]}}},
+{id:'units',cat:'tech',name:'Length unit converter',d:'Convert a length between millimetres, centimetres, metres, inches, feet and yards.',
+f:[n('x','Value',10),s('u','From',[['1','Millimetres'],['10','Centimetres'],['1000','Metres'],['25.4','Inches'],['304.8','Feet'],['914.4','Yards']],'304.8')],
+c:v=>{const mm=v.x*+v.u;return{big:[F(mm/1000,4),'m','Metres'],rows:[['Millimetres',F(mm,2)],['Centimetres',F(mm/10,2)],['Inches',F(mm/25.4,3)],['Feet',F(mm/304.8,3)],['Feet-inches',ftin(mm/25.4)],['Yards',F(mm/914.4,3)]]}}},
+{id:'areaconv',cat:'tech',name:'Area & land unit converter',d:'Convert between sq ft, m², sq yd, decimal, katha, bigha, acre and hectare.',
+f:[n('x','Value',1000),s('u','From',[['1','Square feet'],['10.7639','Square metres'],['9','Square yards'],['435.6','Decimal (shotangsho)'],['720','Katha'],['14400','Bigha'],['43560','Acre'],['107639','Hectare']],'1')],
+c:v=>{const f=v.x*+v.u;return{big:[F(f,2),'sq ft','Square feet'],rows:[['Square metres',F(f/10.7639,2)],['Square yards',F(f/9,2)],['Decimal',F(f/435.6,3)],['Katha',F(f/720,3)],['Bigha',F(f/14400,4)],['Acre',F(f/43560,4)],['Hectare',F(f/107639,5)]]}}},
+{id:'golden',cat:'tech',name:'Golden ratio',d:'Golden-ratio proportions for rooms, furniture, panels and layouts.',
+f:[n('a','Your dimension (any unit)',100)],
+c:v=>{const p=1.6180339887;return{big:[F(v.a/p,2),'','Shorter partner (÷1.618)'],rows:[['Longer partner (×1.618)',F(v.a*p,2)],['Split into two parts',F(v.a/p,2)+' + '+F(v.a-v.a/p,2)]]}}},
+{id:'far',cat:'tech',name:'Floor area ratio (FAR)',d:'Maximum buildable floor area from plot size, FAR and ground coverage.',
+f:[n('p','Plot area ({A})',3600,334),n('f','Permitted FAR',2.5),n('g','Max ground coverage (%)',50)],
+c:v=>{const t=v.p*v.f,fp=v.p*v.g/100;return{big:[F(t,0),AU(),'Max total floor area'],rows:[['Max footprint',A_(fp)],['Floors at full footprint',F(t/fp,1)]],note:'Check your local authority (e.g. RAJUK) rules; FAR and coverage vary by zone and road width.'}}},
+{id:'setback',cat:'tech',name:'Setback & buildable area',d:'Buildable footprint left after front, rear and side setbacks.',
+f:[n('l','Plot depth ({L})',60,18),n('w','Plot width ({L})',40,12),n('fr','Front setback ({L})',10,3),n('re','Rear setback ({L})',6,2),n('sd','Each side setback ({L})',4,1.2)],
+c:v=>{const L=max(0,v.l-v.fr-v.re),W=max(0,v.w-2*v.sd);return{big:[F(L*W,0),AU(),'Buildable footprint'],rows:[['Buildable size',L_(W)+' × '+L_(L)],['Plot area',A_(v.l*v.w)],['Ground coverage',F(L*W/(v.l*v.w)*100,1)+'%']]}}},
+/* ---------- COLOUR ---------- */
+{id:'palette',cat:'color',name:'Colour palette generator',d:'Build a five-colour room palette from one base colour.',
+f:[co('c','Base colour','#b5653f'),s('s','Scheme',[['c','Complementary'],['a','Analogous'],['t','Triadic'],['m','Monochrome']],'a')],
+c:v=>{const[h,S,l]=hsl(v.c),sets={c:[[h,S,l],[h+180,S,l],[h,S,min(92,l+30)],[h+180,S*.6,max(15,l-22)],[h,12,94]],a:[[h-30,S,l],[h,S,l],[h+30,S,l],[h,S*.5,min(92,l+32)],[h,10,94]],t:[[h,S,l],[h+120,S*.8,l],[h+240,S*.8,l],[h,S*.4,min(92,l+34)],[h,15,18]],m:[[h,S,20],[h,S,35],[h,S,l],[h,S,70],[h,S,90]]},hx=sets[v.s].map(a=>hslHex(...a));
+return{big:[v.c.toUpperCase(),'','Palette from'],html:'<div class="sw">'+hx.map(x=>swatch(x)).join('')+'</div>',rows:hx.map((x,i)=>[['Main','Support','Accent','Light','Neutral'][i],x.toUpperCase()])}}},
+{id:'603010',cat:'color',name:'60-30-10 colour rule',d:'Split a room’s colour between dominant, secondary and accent.',
+f:[co('a','Dominant (60%)','#efe6dc'),co('b','Secondary (30%)','#6b7f73'),co('c','Accent (10%)','#c4563c'),n('s','Room surface to dress ({A})',600,56)],
+c:v=>({big:['60 · 30 · 10','','Colour split'],html:`<div class="bar"><div style="flex:6;background:${v.a};color:${lum(v.a)>140?'#1e1916':'#fff'}">60%</div><div style="flex:3;background:${v.b};color:${lum(v.b)>140?'#1e1916':'#fff'}">30%</div><div style="flex:1;background:${v.c};color:${lum(v.c)>140?'#1e1916':'#fff'}">10%</div></div>`,rows:[['Dominant — walls, large rugs',A_(v.s*.6)],['Secondary — furniture, curtains',A_(v.s*.3)],['Accent — cushions, art, decor',A_(v.s*.1)]]})},
+{id:'mix',cat:'color',name:'Paint colour mixing',d:'Preview a mix of two paint colours at a chosen ratio.',
+f:[co('a','Colour A','#c4563c'),co('b','Colour B','#f4efe8'),n('r','Amount of colour A (%)',30)],
+c:v=>{const p=min(100,max(0,v.r))/100,x=hexRgb(v.a).map((c,i)=>c*p+hexRgb(v.b)[i]*(1-p)),h=rgbHex(x);return{big:[h.toUpperCase(),'','Mixed colour'],html:'<div class="sw">'+swatch(v.a,'A')+swatch(h,'Mix')+swatch(v.b,'B')+'</div>',rows:[['Ratio',F(p*100,0)+' : '+F(100-p*100,0)]],note:'A screen preview. Real pigments mix darker; test a sample first.'}}}
+];
+
+const byId=Object.fromEntries(C.map(x=>[x.id,x]));
+const nav=document.getElementById('nav'),ins=document.getElementById('ins'),res=document.getElementById('res');
+let cur=null;
+function drawNav(q=''){q=q.trim().toLowerCase();const h=CATS.map(([k,t])=>{const it=C.filter(x=>x.cat===k&&(!q||x.name.toLowerCase().includes(q)||t.toLowerCase().includes(q)));return it.length?`<div class="grp"><h3>${t}<span>${it.length}</span></h3>${it.map(x=>`<a href="#${x.id}"${cur&&cur.id===x.id?' aria-current="page"':''}>${x.name}</a>`).join('')}</div>`:''}).join('');nav.innerHTML=h||'<p class="none">No calculator matches.</p>'}
+const lab=l=>tok(Array.isArray(l)?l[M()?1:0]:l);
+const opts=o=>Array.isArray(o[0][0])?o[M()?1:0]:o;
+function vals(){const st=(ST[cur.id]||{})[U]||{},v={};for(const f of cur.f){let x=st[f.k]??f.d[M()?1:0];if(f.t==='s'&&(x===undefined||x===''))x=opts(f.o)[0][0];v[f.k]=x}return v}
+function drawForm(){const v=vals();ins.innerHTML=cur.f.map(f=>{const id='f-'+cur.id+'-'+f.k,l=`<label for="${id}">${esc(lab(f.l))}</label>`;
+if(f.t==='s')return`<div class="fd">${l}<select id="${id}" name="${f.k}">${opts(f.o).map(([a,b])=>`<option value="${a}"${String(a)===String(v[f.k])?' selected':''}>${b}</option>`).join('')}</select></div>`;
+if(f.t==='t')return`<div class="fd wide">${l}<textarea id="${id}" name="${f.k}">${esc(v[f.k])}</textarea></div>`;
+if(f.t==='c')return`<div class="fd">${l}<input id="${id}" name="${f.k}" type="color" value="${esc(v[f.k])}"></div>`;
+return`<div class="fd">${l}<input id="${id}" name="${f.k}" type="number" inputmode="decimal" step="any" value="${esc(v[f.k])}"></div>`}).join('')}
+let last='';
+function compute(){const raw=vals(),v={};for(const f of cur.f)v[f.k]=f.t==='n'?(parseFloat(raw[f.k])||0):String(raw[f.k]);let r;
+try{r=cur.c(v)}catch(e){r={big:['—','','Check the inputs'],rows:[]}}
+const rows=(r.rows||[]);last=r.big[2]+': '+String(r.big[0]).replace(/<[^>]+>/g,'')+' '+r.big[1]+'\n'+rows.map(x=>String(x[0]).replace(/<[^>]+>/g,'')+': '+String(x[1]).replace(/<[^>]+>/g,'')).join('\n');
+res.innerHTML=`<p class="rl">${r.big[2]}</p><p class="rb">${r.big[0]} <small>${r.big[1]}</small></p>${r.html||''}${rows.length?`<table>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`:''}${r.note?`<p class="note">${r.note}</p>`:''}<button type="button" class="cp" id="cp">Copy result</button>`}
+function save(){try{localStorage.setItem('dc-v',JSON.stringify(ST));localStorage.setItem('dc-u',U);localStorage.setItem('dc-c',CUR)}catch(e){}}
+function open(id){cur=byId[id]||byId.paint;const cat=CATS.find(c=>c[0]===cur.cat);document.getElementById('crumb').textContent=cat[1];document.getElementById('title').textContent=cur.name+' calculator';document.getElementById('desc').textContent=cur.d;document.title=cur.name+' calculator — Interior and architecture calculators';
+document.getElementById('moreh').textContent='More in '+cat[1].toLowerCase();document.getElementById('more').innerHTML=C.filter(x=>x.cat===cur.cat&&x.id!==cur.id).map(x=>`<a href="#${x.id}">${x.name}</a>`).join('');
+drawNav(document.getElementById('find').value);drawForm();compute();document.body.classList.remove('nav');window.scrollTo(0,0)}
+ins.addEventListener('input',e=>{const t=e.target;if(!t.name)return;((ST[cur.id]??={})[U]??={})[t.name]=t.value;compute();save()});
+ins.addEventListener('submit',e=>e.preventDefault());
+res.addEventListener('click',async e=>{if(e.target.id!=='cp')return;try{await navigator.clipboard.writeText(cur.name+' calculator\n'+last);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy not allowed here'}setTimeout(()=>{if(e.target.isConnected)e.target.textContent='Copy result'},1600)});
+document.getElementById('find').addEventListener('input',e=>drawNav(e.target.value));
+const segs=document.querySelectorAll('.seg button'),setSeg=()=>segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U));
+segs.forEach(b=>b.addEventListener('click',()=>{U=b.dataset.u;setSeg();save();drawForm();compute()}));
+const cs=document.getElementById('cur');cs.value=CUR;cs.addEventListener('change',()=>{CUR=cs.value;save();drawForm();compute()});
+document.getElementById('menu').addEventListener('click',()=>document.body.classList.toggle('nav'));
+document.getElementById('scrim').addEventListener('click',()=>document.body.classList.remove('nav'));
+window.addEventListener('hashchange',()=>open(location.hash.slice(1)));
+setSeg();open(location.hash.slice(1)||'paint');
+}
+</script>
+</body>
+</html>
